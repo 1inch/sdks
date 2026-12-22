@@ -3,6 +3,7 @@
 import type { LogLike } from '@1inch/sdk-core'
 import { decodeEventLog } from 'viem'
 import { Address, HexString } from '@1inch/sdk-core'
+import { assertEventTopic } from './assert-event-topic'
 import { AQUA_ABI } from '../../abi/Aqua.abi'
 
 export class PushedEvent {
@@ -23,6 +24,8 @@ export class PushedEvent {
    * @throws Error if the log data is invalid or doesn't match the expected event structure
    */
   static fromLog(log: LogLike): PushedEvent {
+    assertEventTopic(log, PushedEvent.TOPIC, 'Pushed')
+
     const decoded = decodeEventLog({
       abi: AQUA_ABI,
       data: log.data,
