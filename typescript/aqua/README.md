@@ -148,6 +148,29 @@ import { DockedEvent } from '@1inch/aqua-sdk'
 const event = DockedEvent.fromLog(log)
 ```
 
+### Fetching Logs with viem
+
+Use viem's `getContractEvents` with `ABI.AQUA_ABI` to fetch the logs, then parse each one with the matching event class. (viem's `getLogs` takes an `event`, not `abi` and `eventName`.)
+
+```typescript
+import { createPublicClient, http } from 'viem'
+import { ABI, DockedEvent } from '@1inch/aqua-sdk'
+
+const client = createPublicClient({ transport: http('https://...') })
+
+const logs = await client.getContractEvents({
+  address: aquaAddress,
+  abi: ABI.AQUA_ABI,
+  eventName: 'Docked',
+  fromBlock,
+  toBlock,
+})
+
+const events = logs.map((log) => DockedEvent.fromLog(log))
+```
+
+The SDK's `HexString` is a class, not a `0x${string}`. Where viem expects a plain hex string, such as a topic in a raw `eth_getLogs` request, pass `DockedEvent.TOPIC.toString()`.
+
 ## Utility Functions
 
 ### Calculate Strategy Hash
