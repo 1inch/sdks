@@ -93,10 +93,14 @@ export class PriceRange {
       maxPrice.toSqrt(),
     )
 
-    const spotPrice = Price.fromSqrt(sqrtPriceSpot, {
+    const impliedSpot = Price.fromSqrt(sqrtPriceSpot, {
       tokenA: bounds.minPrice.token0,
       tokenB: bounds.minPrice.token1,
     })
+
+    // The same truncation can push the spot past a bound when one reserve is almost depleted
+    const cappedSpot = impliedSpot.gt(maxPrice) ? maxPrice : impliedSpot
+    const spotPrice = cappedSpot.lt(minPrice) ? minPrice : cappedSpot
 
     return PriceRange.new({ minPrice, spotPrice, maxPrice })
   }
