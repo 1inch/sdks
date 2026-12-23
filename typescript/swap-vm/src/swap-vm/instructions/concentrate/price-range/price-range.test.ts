@@ -545,6 +545,33 @@ describe('PriceRange', () => {
       })
     })
 
+    describe('nearly single-sided compositions (WETH / MUSD, both 18 decimals)', () => {
+      const bounds = (): PriceBounds => ({
+        minPrice: Price.fromHuman('2000', pairMusdQuoteWethBase),
+        maxPrice: Price.fromHuman('3000', pairMusdQuoteWethBase),
+      })
+
+      /** `computeLiquidityAndPrice` rounds the implied sqrt spot just below `sqrtPmin`. */
+      it('should place spot at the min bound when only token1 dust is left', () => {
+        const range = PriceRange.fromPriceBounds(bounds(), {
+          reserveA: TokenReserve.new({ token: WETH, reserve: 10n * ONE_E18 }),
+          reserveB: TokenReserve.new({ token: MUSD, reserve: 1n }),
+        })
+
+        expect(range.spotPrice.equals(range.minPrice)).toBe(true)
+      })
+
+      /** `computeLiquidityAndPrice` rounds the implied sqrt spot just above `sqrtPmax`. */
+      it('should place spot at the max bound when only token0 dust is left', () => {
+        const range = PriceRange.fromPriceBounds(bounds(), {
+          reserveA: TokenReserve.new({ token: WETH, reserve: 1n }),
+          reserveB: TokenReserve.new({ token: MUSD, reserve: 25_000n * ONE_E18 }),
+        })
+
+        expect(range.spotPrice.equals(range.maxPrice)).toBe(true)
+      })
+    })
+
     describe('spot recovery after allocation', () => {
       const maxUsdc = 1_000_000n * 10n ** 6n
       const maxWeth = 400n * 10n ** 18n
